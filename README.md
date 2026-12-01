@@ -12,7 +12,7 @@ ingredientes), carrito, pedidos con seguimiento y panel de administración.
 | Carrito persistente | ✅ |
 | Checkout (envío o retiro), cupones y seguimiento del pedido | ✅ |
 | Panel admin: acceso con roles, dashboard, pedidos, configuración de la tienda y usuarios | ✅ |
-| Panel admin: productos, categorías, tamaños, masas, ingredientes y cupones | 🚧 Próximo PR |
+| Panel admin: productos, categorías, tamaños, masas, ingredientes y cupones | ✅ |
 | Pasarela de pagos | 📅 Planificado |
 
 ## Tecnologías
@@ -94,7 +94,7 @@ scripts/
 src/
 ├── app/
 │   ├── (tienda)/      # Tienda pública: menú, producto, checkout y seguimiento
-│   ├── admin/         # Panel: login y (panel)/ dashboard, pedidos, configuración, usuarios
+│   ├── admin/         # Panel: login y (panel)/ dashboard, pedidos, catálogo, configuración, usuarios
 │   └── layout.tsx     # Layout raíz (tipografías, metadatos)
 ├── components/
 │   ├── admin/         # Componentes del panel (navegación, gráficos, diálogos…)
@@ -128,6 +128,18 @@ src/
   no alteran el historial. Incluye el historial de estados para el seguimiento.
 - **Cupón** → descuento porcentual o fijo, con pedido mínimo, vigencia y límite de usos.
 - **Configuración** → nombre de la tienda, moneda, costo de envío, horarios, métodos de pago, etc.
+
+### Gestionar el menú desde el panel
+
+- **Productos**: precio único o precio por tamaño, ingredientes base (marcando cuáles se pueden
+  quitar), si es personalizable (masa, extras, quitar ingredientes), destacado, vegetariano y
+  picante. Las fotos se cargan con una URL; sin foto se usa la ilustración automática.
+- **Ingredientes**: precio como extra y disponibilidad. Si algo se acaba, desactívalo y deja de
+  ofrecerse como extra al instante.
+- **Tamaños**: el factor de cada tamaño ajusta el precio de extras y masas especiales.
+- **Cupones**: porcentaje o monto fijo, pedido mínimo, vigencia y límite de usos.
+
+Todos los cambios del catálogo se ven en la tienda al momento (se invalida su caché).
 
 Todos los montos se guardan como **enteros en centavos** (`1299` = `$12.99`) para evitar errores
 de redondeo.
