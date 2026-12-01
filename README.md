@@ -1,5 +1,120 @@
 # 🍕 Tienda de Pizzas
 
-Tienda online de pizzas: menú, detalle de productos, carrito, pedidos y panel de administración.
+Tienda online de pizzas con menú, personalización de productos (tamaños, masas, extras e
+ingredientes), carrito, pedidos con seguimiento y panel de administración.
 
-> Proyecto en construcción. Todo el código se incorpora mediante Pull Requests.
+## Funcionalidades
+
+| Área | Estado |
+| --- | --- |
+| Base del proyecto, base de datos y datos de ejemplo | ✅ |
+| Menú por categorías y detalle de producto (tamaños, masas, extras, quitar ingredientes) | 🚧 Próximo PR |
+| Carrito persistente | 🚧 Próximo PR |
+| Checkout (envío o retiro), cupones y seguimiento del pedido | 🚧 Próximo PR |
+| Panel admin: dashboard, productos, categorías, tamaños, ingredientes, masas, pedidos, cupones, configuración y usuarios | 🚧 Próximo PR |
+| Pasarela de pagos | 📅 Planificado |
+
+## Tecnologías
+
+- **[Next.js 16](https://nextjs.org/)** (App Router, Server Components, Server Actions y Cache Components)
+- **React 19** + **TypeScript**
+- **[Tailwind CSS 4](https://tailwindcss.com/)** para los estilos
+- **[Prisma 7](https://www.prisma.io/)** como ORM, con **SQLite** en desarrollo (vía el adaptador libSQL)
+- **Zod** para validar datos, **Zustand** para el carrito
+- **Vitest** para los tests
+
+## Requisitos
+
+- [Node.js](https://nodejs.org/) 20.9 o superior (recomendado: 22 LTS)
+- npm (viene con Node.js)
+
+No necesitas instalar ninguna base de datos: SQLite guarda todo en un archivo dentro del proyecto.
+
+## Instalación
+
+```bash
+git clone https://github.com/DeathRondo/tiendaPizza.git
+cd tiendaPizza
+npm install
+npm run setup
+npm run dev
+```
+
+`npm run setup` crea el archivo `.env` (con una clave secreta aleatoria), crea la base de datos y
+carga el menú de ejemplo. Después abre [http://localhost:3000](http://localhost:3000).
+
+### Usuario administrador
+
+El seed crea un usuario admin con los datos de `.env`:
+
+- **Email:** `admin@example.com`
+- **Contraseña:** `admin12345`
+
+> ⚠️ Cambia estos valores en `.env` (`SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`) antes de usar la
+> tienda en producción.
+
+## Scripts
+
+| Comando | Descripción |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo en `http://localhost:3000` |
+| `npm run build` | Compila la app para producción |
+| `npm start` | Inicia la app compilada |
+| `npm run lint` | Revisa el código con ESLint |
+| `npm run typecheck` | Verifica los tipos de TypeScript |
+| `npm test` | Ejecuta los tests |
+| `npm run setup` | Configuración inicial completa (`.env`, base de datos y datos de ejemplo) |
+| `npm run db:migrate` | Crea y aplica una migración tras cambiar `prisma/schema.prisma` |
+| `npm run db:deploy` | Aplica las migraciones pendientes (producción) |
+| `npm run db:seed` | Carga los datos iniciales (no duplica ni borra datos existentes) |
+| `npm run db:studio` | Abre Prisma Studio para ver y editar la base de datos |
+
+## Estructura del proyecto
+
+```
+prisma/
+├── schema.prisma      # Modelos de la base de datos
+├── migrations/        # Historial de migraciones
+└── seed.ts            # Datos iniciales (menú, configuración, usuario admin)
+scripts/
+└── setup.mjs          # Configuración inicial en un paso
+src/
+├── app/               # Rutas de Next.js (páginas y layouts)
+├── generated/prisma/  # Cliente de Prisma (generado, no se versiona)
+└── lib/
+    ├── db.ts          # Conexión a la base de datos
+    ├── money.ts       # Formato de moneda (los montos se guardan en centavos)
+    ├── pricing.ts     # Cálculo de precios: tamaños, masas, extras, envío
+    ├── coupons.ts     # Validación de cupones
+    └── order-status.ts# Flujo de estados de los pedidos
+```
+
+## Modelo de datos
+
+- **Producto** → pertenece a una **Categoría**; tiene precios por **Tamaño** (o un precio único) e
+  **Ingredientes** base (que el cliente puede quitar si son removibles).
+- **Tamaño** → define un factor para los extras: en una Familiar (×2) un extra de $1.00 cuesta $2.00.
+- **Masa** → recargo opcional (ej. borde de queso), también ajustado por el factor del tamaño.
+- **Pedido** → guarda una copia de nombres y precios de cada producto, así los cambios en el menú
+  no alteran el historial. Incluye el historial de estados para el seguimiento.
+- **Cupón** → descuento porcentual o fijo, con pedido mínimo, vigencia y límite de usos.
+- **Configuración** → nombre de la tienda, moneda, costo de envío, horarios, métodos de pago, etc.
+
+Todos los montos se guardan como **enteros en centavos** (`1299` = `$12.99`) para evitar errores
+de redondeo.
+
+## Base de datos en producción
+
+SQLite es ideal para desarrollar, pero en plataformas serverless (como Vercel) el archivo no se
+conserva entre despliegues. Opciones:
+
+- **Turso** (SQLite en la nube): solo cambia `DATABASE_URL` a la URL `libsql://...` y agrega
+  `DATABASE_AUTH_TOKEN`. El código ya usa el adaptador libSQL.
+- **PostgreSQL** (Neon, Supabase, etc.): cambia el `provider` en `prisma/schema.prisma`, instala
+  `@prisma/adapter-pg` y genera nuevas migraciones.
+- **Servidor propio / VPS**: SQLite funciona perfectamente tal cual.
+
+## Flujo de trabajo
+
+Cada funcionalidad se desarrolla en su propia rama (`feature/...`) y se integra a `main` mediante
+un Pull Request revisado. El CI ejecuta lint, verificación de tipos, tests y build en cada PR.

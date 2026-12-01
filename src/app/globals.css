@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/*
+ * Tema de la tienda. Tailwind 4 genera utilidades a partir de estas variables:
+ * `bg-brand-600`, `text-basil-600`, `font-display`, etc.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui,
+    sans-serif;
+
+  /* Rojo tomate: color principal de la marca */
+  --color-brand-50: #fff3ef;
+  --color-brand-100: #ffe3da;
+  --color-brand-200: #ffc6b5;
+  --color-brand-300: #fd9d84;
+  --color-brand-400: #f66a4b;
+  --color-brand-500: #e94b2c;
+  --color-brand-600: #d13a1d;
+  --color-brand-700: #ae2d17;
+  --color-brand-800: #8c2818;
+  --color-brand-900: #732518;
+  --color-brand-950: #3f0f08;
+
+  /* Verde albahaca: vegetariano, estados de éxito */
+  --color-basil-50: #f0f9f3;
+  --color-basil-100: #dbf0e1;
+  --color-basil-200: #b9e1c6;
+  --color-basil-500: #2f8a52;
+  --color-basil-600: #236f41;
+  --color-basil-700: #1d5835;
+
+  /* Amarillo queso: destacados */
+  --color-cheese-100: #fff4cc;
+  --color-cheese-200: #ffe79a;
+  --color-cheese-300: #ffd75e;
+  --color-cheese-400: #fbc531;
+  --color-cheese-500: #eaa60c;
+  --color-cheese-700: #9a6a06;
+
+  /* Fondo crema */
+  --color-cream: #fffaf3;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-cream font-sans text-stone-900 antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
