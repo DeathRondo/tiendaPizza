@@ -8,8 +8,8 @@ ingredientes), carrito, pedidos con seguimiento y panel de administración.
 | Área | Estado |
 | --- | --- |
 | Base del proyecto, base de datos y datos de ejemplo | ✅ |
-| Menú por categorías y detalle de producto (tamaños, masas, extras, quitar ingredientes) | 🚧 Próximo PR |
-| Carrito persistente | 🚧 Próximo PR |
+| Menú por categorías y detalle de producto (tamaños, masas, extras, quitar ingredientes) | ✅ |
+| Carrito persistente | ✅ |
 | Checkout (envío o retiro), cupones y seguimiento del pedido | 🚧 Próximo PR |
 | Panel admin: dashboard, productos, categorías, tamaños, ingredientes, masas, pedidos, cupones, configuración y usuarios | 🚧 Próximo PR |
 | Pasarela de pagos | 📅 Planificado |
@@ -79,9 +79,18 @@ prisma/
 scripts/
 └── setup.mjs          # Configuración inicial en un paso
 src/
-├── app/               # Rutas de Next.js (páginas y layouts)
+├── app/
+│   ├── (tienda)/      # Tienda pública: menú y detalle de producto
+│   └── layout.tsx     # Layout raíz (tipografías, metadatos)
+├── components/
+│   ├── store/         # Componentes de la tienda (carrito, tarjetas, personalizador…)
+│   ├── ui/            # Componentes base (botón, badge, panel lateral…)
+│   └── product-art.tsx# Ilustraciones SVG de pizzas generadas por ingredientes
 ├── generated/prisma/  # Cliente de Prisma (generado, no se versiona)
+├── stores/            # Estado del navegador (carrito con Zustand)
 └── lib/
+    ├── data/          # Consultas a la base de datos (con caché)
+    ├── cart.ts        # Lógica del carrito
     ├── db.ts          # Conexión a la base de datos
     ├── money.ts       # Formato de moneda (los montos se guardan en centavos)
     ├── pricing.ts     # Cálculo de precios: tamaños, masas, extras, envío
