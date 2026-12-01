@@ -15,6 +15,7 @@ export function Drawer({
   title,
   children,
   footer,
+  side = "right",
   className,
 }: {
   open: boolean;
@@ -22,6 +23,7 @@ export function Drawer({
   title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  side?: "left" | "right";
   className?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -51,9 +53,11 @@ export function Drawer({
       }}
       aria-labelledby="drawer-title"
       className={cn(
-        "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-md bg-white p-0 text-stone-900 shadow-2xl",
-        "translate-x-0 transition-[translate,display,overlay] transition-discrete duration-300 ease-out starting:translate-x-full",
-        "not-open:translate-x-full",
+        "fixed inset-y-0 m-0 h-dvh max-h-dvh w-full max-w-md bg-white p-0 text-stone-900 shadow-2xl",
+        "translate-x-0 transition-[translate,display,overlay] transition-discrete duration-300 ease-out",
+        side === "right"
+          ? "right-0 left-auto starting:translate-x-full not-open:translate-x-full"
+          : "right-auto left-0 starting:-translate-x-full not-open:-translate-x-full",
         "backdrop:bg-stone-950/40 backdrop:backdrop-blur-[2px]",
         className,
       )}

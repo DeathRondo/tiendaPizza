@@ -1,4 +1,5 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
 
 import type { StoreSettingsData } from "@/lib/data/store";
 
@@ -30,6 +31,12 @@ export function SiteFooter({ settings }: { settings: StoreSettingsData }) {
             <span aria-hidden>🍕</span> {settings.storeName}
           </p>
           {settings.tagline && <p className="mt-3 max-w-sm text-stone-400">{settings.tagline}</p>}
+          <Link
+            href="/admin"
+            className="mt-6 inline-block text-xs text-stone-500 transition-colors hover:text-stone-300"
+          >
+            Acceso para el equipo
+          </Link>
         </div>
         {contact.length > 0 && (
           <ul className="space-y-3 text-sm">

@@ -47,6 +47,8 @@ async function seedSettings() {
       announcement: "🍕 Envío gratis en pedidos desde $40",
       currency: "USD",
       locale: "es-US",
+      // Zona horaria del equipo donde se ejecuta el seed (se puede cambiar en el panel).
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       deliveryFee: DELIVERY_FEE,
       freeDeliveryThreshold: FREE_DELIVERY_THRESHOLD,
       minOrderAmount: cents(8),

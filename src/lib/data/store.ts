@@ -31,6 +31,7 @@ export type StoreSettingsData = {
   announcement: string | null;
   currency: string;
   locale: string;
+  timeZone: string;
   isOpen: boolean;
   deliveryEnabled: boolean;
   pickupEnabled: boolean;
@@ -57,6 +58,7 @@ const DEFAULT_SETTINGS: StoreSettingsData = {
   announcement: null,
   currency: "USD",
   locale: "es-US",
+  timeZone: "UTC",
   isOpen: true,
   deliveryEnabled: true,
   pickupEnabled: true,

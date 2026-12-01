@@ -11,7 +11,8 @@ ingredientes), carrito, pedidos con seguimiento y panel de administración.
 | Menú por categorías y detalle de producto (tamaños, masas, extras, quitar ingredientes) | ✅ |
 | Carrito persistente | ✅ |
 | Checkout (envío o retiro), cupones y seguimiento del pedido | ✅ |
-| Panel admin: dashboard, productos, categorías, tamaños, ingredientes, masas, pedidos, cupones, configuración y usuarios | 🚧 Próximo PR |
+| Panel admin: acceso con roles, dashboard, pedidos, configuración de la tienda y usuarios | ✅ |
+| Panel admin: productos, categorías, tamaños, masas, ingredientes y cupones | 🚧 Próximo PR |
 | Pasarela de pagos | 📅 Planificado |
 
 ## Tecnologías
@@ -43,15 +44,27 @@ npm run dev
 `npm run setup` crea el archivo `.env` (con una clave secreta aleatoria), crea la base de datos y
 carga el menú de ejemplo. Después abre [http://localhost:3000](http://localhost:3000).
 
-### Usuario administrador
+### Panel de administración
 
-El seed crea un usuario admin con los datos de `.env`:
+Entra en [http://localhost:3000/admin](http://localhost:3000/admin) (también hay un enlace discreto
+en el pie de la tienda). El seed crea estas cuentas:
 
-- **Email:** `admin@example.com`
-- **Contraseña:** `admin12345`
+| Rol | Email | Contraseña | Acceso |
+| --- | --- | --- | --- |
+| Administrador | `admin@example.com` | `admin12345` | Todo el panel |
+| Staff (demo) | `cocina@example.com` | `cocina12345` | Dashboard, pedidos y abrir/cerrar la tienda |
 
-> ⚠️ Cambia estos valores en `.env` (`SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`) antes de usar la
-> tienda en producción.
+> ⚠️ Antes de usar la tienda en producción, cambia `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` en
+> `.env` (la cuenta de staff solo se crea con `SEED_DEMO_ORDERS="true"`), y cambia las contraseñas
+> desde **Mi perfil** o **Usuarios**.
+
+**Seguridad del panel**
+
+- Sesión en una cookie `httpOnly` firmada (JWT HS256 con `AUTH_SECRET`), válida 7 días.
+- Contraseñas con bcrypt y límite de 5 intentos fallidos de login cada 15 minutos.
+- Cada página y cada Server Action vuelve a verificar al usuario en la base de datos: desactivar una
+  cuenta, cambiarle el rol o la contraseña cierra sus sesiones al instante.
+- En producción la cookie se marca como `secure`, así que la tienda debe servirse por **HTTPS**.
 
 ## Scripts
 
@@ -81,21 +94,27 @@ scripts/
 src/
 ├── app/
 │   ├── (tienda)/      # Tienda pública: menú, producto, checkout y seguimiento
+│   ├── admin/         # Panel: login y (panel)/ dashboard, pedidos, configuración, usuarios
 │   └── layout.tsx     # Layout raíz (tipografías, metadatos)
 ├── components/
+│   ├── admin/         # Componentes del panel (navegación, gráficos, diálogos…)
 │   ├── store/         # Componentes de la tienda (carrito, tarjetas, personalizador…)
 │   ├── ui/            # Componentes base (botón, badge, panel lateral…)
 │   └── product-art.tsx# Ilustraciones SVG de pizzas generadas por ingredientes
 ├── generated/prisma/  # Cliente de Prisma (generado, no se versiona)
 ├── stores/            # Estado del navegador (carrito con Zustand)
+├── proxy.ts           # Redirige al login si no hay sesión (verificación rápida)
 └── lib/
-    ├── data/          # Consultas a la base de datos (con caché)
+    ├── auth/          # Sesión, contraseñas, límite de intentos y control de acceso
+    ├── admin/         # Validación de formularios del panel
+    ├── data/          # Consultas a la base de datos (la tienda usa caché; el panel, datos en vivo)
     ├── cart.ts        # Lógica del carrito
     ├── orders/        # Cotización y validación de pedidos
     ├── db.ts          # Conexión a la base de datos
     ├── money.ts       # Formato de moneda (los montos se guardan en centavos)
     ├── pricing.ts     # Cálculo de precios: tamaños, masas, extras, envío
     ├── coupons.ts     # Validación de cupones
+    ├── time.ts        # Fechas por zona horaria (ventas del día)
     └── order-status.ts# Flujo de estados de los pedidos
 ```
 
