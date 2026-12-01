@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -52,6 +53,10 @@ export function Checkout() {
   const hydrated = useCartHydrated();
   const hasItems = useCartStore((state) => state.items.length > 0);
   const [placed, setPlaced] = useState(false);
+
+  // Next.js conserva esta página oculta (<Activity>) al ir al seguimiento. Al
+  // ocultarse se reinicia: si el cliente vuelve atrás, no queda en "Pedido enviado".
+  useLayoutEffect(() => () => setPlaced(false), []);
 
   if (!hydrated) return <CheckoutSkeleton />;
   if (placed) {
