@@ -1,3 +1,4 @@
+import { PackageSearch } from "lucide-react";
 import Link from "next/link";
 
 import { CartButton } from "@/components/store/cart-button";
@@ -22,6 +23,14 @@ export function SiteHeader({ storeName }: { storeName: string }) {
             className="hidden rounded-full px-4 py-2 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-900/5 sm:block"
           >
             Menú
+          </Link>
+          <Link
+            href="/seguimiento"
+            className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-900/5 sm:px-4"
+            aria-label="Seguir mi pedido"
+          >
+            <PackageSearch className="size-5 sm:hidden" aria-hidden />
+            <span className="hidden sm:inline">Seguir pedido</span>
           </Link>
           <CartButton />
         </nav>

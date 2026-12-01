@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { ProductArt } from "@/components/product-art";
-import { useFormatMoney } from "@/components/store/store-settings-provider";
+import { useFormatMoney, useStoreSettings } from "@/components/store/store-settings-provider";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
@@ -17,6 +17,7 @@ export function CartDrawer() {
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const hydrated = useCartHydrated();
   const formatMoney = useFormatMoney();
+  const settings = useStoreSettings();
 
   const count = getCartCount(items);
   const subtotal = getCartSubtotal(items);
@@ -44,7 +45,20 @@ export function CartDrawer() {
             <p className="text-xs text-stone-500">
               El envío y los descuentos se calculan al finalizar el pedido.
             </p>
-            <Button variant="outline" className="w-full" onClick={closeCart}>
+            {subtotal < settings.minOrderAmount && (
+              <p className="rounded-xl bg-cheese-100 px-3 py-2 text-xs font-medium text-cheese-700">
+                Te faltan {formatMoney(settings.minOrderAmount - subtotal)} para el pedido mínimo (
+                {formatMoney(settings.minOrderAmount)}).
+              </p>
+            )}
+            <Link
+              href="/checkout"
+              onClick={closeCart}
+              className={buttonStyles({ size: "lg", className: "w-full" })}
+            >
+              Ir a pagar
+            </Link>
+            <Button variant="ghost" className="w-full" onClick={closeCart}>
               Seguir comprando
             </Button>
           </div>

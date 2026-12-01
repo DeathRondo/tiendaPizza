@@ -10,7 +10,7 @@ ingredientes), carrito, pedidos con seguimiento y panel de administración.
 | Base del proyecto, base de datos y datos de ejemplo | ✅ |
 | Menú por categorías y detalle de producto (tamaños, masas, extras, quitar ingredientes) | ✅ |
 | Carrito persistente | ✅ |
-| Checkout (envío o retiro), cupones y seguimiento del pedido | 🚧 Próximo PR |
+| Checkout (envío o retiro), cupones y seguimiento del pedido | ✅ |
 | Panel admin: dashboard, productos, categorías, tamaños, ingredientes, masas, pedidos, cupones, configuración y usuarios | 🚧 Próximo PR |
 | Pasarela de pagos | 📅 Planificado |
 
@@ -80,7 +80,7 @@ scripts/
 └── setup.mjs          # Configuración inicial en un paso
 src/
 ├── app/
-│   ├── (tienda)/      # Tienda pública: menú y detalle de producto
+│   ├── (tienda)/      # Tienda pública: menú, producto, checkout y seguimiento
 │   └── layout.tsx     # Layout raíz (tipografías, metadatos)
 ├── components/
 │   ├── store/         # Componentes de la tienda (carrito, tarjetas, personalizador…)
@@ -91,6 +91,7 @@ src/
 └── lib/
     ├── data/          # Consultas a la base de datos (con caché)
     ├── cart.ts        # Lógica del carrito
+    ├── orders/        # Cotización y validación de pedidos
     ├── db.ts          # Conexión a la base de datos
     ├── money.ts       # Formato de moneda (los montos se guardan en centavos)
     ├── pricing.ts     # Cálculo de precios: tamaños, masas, extras, envío

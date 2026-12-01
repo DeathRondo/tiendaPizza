@@ -18,6 +18,8 @@ type CartState = {
   addItem: (item: NewCartItem) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
+  /** Actualiza precios unitarios con los que calculó el servidor (clave → precio). */
+  syncPrices: (prices: Record<string, number>) => void;
   clear: () => void;
   openCart: () => void;
   closeCart: () => void;
@@ -40,6 +42,18 @@ export const useCartStore = create<CartState>()(
         set((state) => ({ items: updateCartItemQuantity(state.items, key, quantity) })),
       removeItem: (key) =>
         set((state) => ({ items: state.items.filter((item) => item.key !== key) })),
+      syncPrices: (prices) =>
+        set((state) => {
+          const changed = state.items.some(
+            (item) => prices[item.key] !== undefined && prices[item.key] !== item.unitPrice,
+          );
+          if (!changed) return state;
+          return {
+            items: state.items.map((item) =>
+              prices[item.key] !== undefined ? { ...item, unitPrice: prices[item.key] } : item,
+            ),
+          };
+        }),
       clear: () => set({ items: [] }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
