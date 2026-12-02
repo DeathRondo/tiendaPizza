@@ -3,15 +3,34 @@
 import { randomBytes } from "node:crypto";
 
 import { findCouponByCode, loadCatalogSnapshot } from "@/lib/data/checkout";
-import { getStoreSettingsFresh } from "@/lib/data/store";
+import { getStoreSettingsFresh, type StoreSettingsData } from "@/lib/data/store";
 import { prisma } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import {
   buildQuote,
   placeOrderSchema,
   quoteInputSchema,
+  type CatalogSnapshot,
+  type CheckoutItemInput,
   type Quote,
 } from "@/lib/orders/checkout";
+
+/**
+ * Aplica las opciones del menú configuradas en el panel. Si la elección de masa
+ * está desactivada, se ignora la masa que envíe el navegador (se usa la masa
+ * por defecto) y no se exige elegir una.
+ */
+function applyMenuSettings(
+  items: CheckoutItemInput[],
+  catalog: CatalogSnapshot,
+  settings: StoreSettingsData,
+) {
+  if (settings.crustSelectionEnabled) return { items, catalog };
+  return {
+    items: items.map((item) => ({ ...item, crustId: null })),
+    catalog: { ...catalog, crusts: new Map() },
+  };
+}
 
 export type QuoteResult = { ok: true; quote: Quote } | { ok: false; error: string };
 
@@ -23,12 +42,13 @@ export async function getCheckoutQuote(input: unknown): Promise<QuoteResult> {
   const parsed = quoteInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "El carrito tiene datos inválidos." };
 
-  const { items, type, couponCode } = parsed.data;
-  const [settings, catalog, coupon] = await Promise.all([
+  const { type, couponCode } = parsed.data;
+  const [settings, loadedCatalog, coupon] = await Promise.all([
     getStoreSettingsFresh(),
-    loadCatalogSnapshot(items),
+    loadCatalogSnapshot(parsed.data.items),
     couponCode ? findCouponByCode(couponCode) : null,
   ]);
+  const { items, catalog } = applyMenuSettings(parsed.data.items, loadedCatalog, settings);
 
   const quote = buildQuote({
     items,
@@ -86,12 +106,13 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     };
   }
 
-  const [catalog, coupon] = await Promise.all([
+  const [loadedCatalog, coupon] = await Promise.all([
     loadCatalogSnapshot(data.items),
     data.couponCode ? findCouponByCode(data.couponCode) : null,
   ]);
+  const { items, catalog } = applyMenuSettings(data.items, loadedCatalog, settings);
   const quote = buildQuote({
-    items: data.items,
+    items,
     type: data.type,
     catalog,
     settings,

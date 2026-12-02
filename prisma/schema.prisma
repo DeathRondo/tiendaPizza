@@ -298,6 +298,8 @@ model StoreSettings {
   timeZone                 String   @default("UTC")
   /// Interruptor manual para abrir/cerrar la tienda a nuevos pedidos.
   isOpen                   Boolean  @default(true)
+  /// Si el cliente puede elegir el tipo de masa. Desactivado: se usa la masa por defecto (la primera activa).
+  crustSelectionEnabled    Boolean  @default(false)
   deliveryEnabled          Boolean  @default(true)
   pickupEnabled            Boolean  @default(true)
   deliveryFee              Int      @default(0)
