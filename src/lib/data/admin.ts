@@ -150,6 +150,8 @@ export async function getOrders({
         total: true,
         createdAt: true,
         _count: { select: { items: true } },
+        // Solo si existe: nunca traer la imagen en un listado.
+        transferProof: { select: { id: true } },
       },
     }),
     prisma.order.count({ where }),
@@ -177,6 +179,8 @@ export async function getOrderDetail(id: number) {
         orderBy: { createdAt: "asc" },
         include: { user: { select: { name: true } } },
       },
+      // Sin los bytes: la imagen se sirve desde /admin/pedidos/[id]/comprobante.
+      transferProof: { select: { size: true, updatedAt: true } },
     },
   });
 }

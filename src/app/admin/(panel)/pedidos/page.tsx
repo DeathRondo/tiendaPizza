@@ -1,4 +1,4 @@
-import { Bike, ChevronLeft, ChevronRight, Search, Store } from "lucide-react";
+import { Bike, ChevronLeft, ChevronRight, Paperclip, Search, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -176,6 +176,11 @@ async function OrdersList({ searchParams }: Pick<PageProps<"/admin/pedidos">, "s
                   <td className="px-4 py-3">
                     <span className="block text-stone-700">{PAYMENT_METHOD_LABELS[order.paymentMethod]}</span>
                     <PaymentStatusBadge status={order.paymentStatus} />
+                    {order.transferProof && order.paymentStatus === "PENDING" && (
+                      <span className="mt-1 flex w-fit items-center gap-1 rounded-full bg-cheese-100 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-cheese-700">
+                        <Paperclip className="size-3" aria-hidden /> Comprobante por revisar
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <OrderStatusBadge status={order.status} />

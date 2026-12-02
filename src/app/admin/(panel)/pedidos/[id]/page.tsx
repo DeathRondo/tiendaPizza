@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { OrderActions } from "@/components/admin/order-actions";
+import { ConfirmTransferButton, OrderActions } from "@/components/admin/order-actions";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/admin/order-status-badge";
 import { Card } from "@/components/admin/page-header";
 import { AutoRefresh } from "@/components/auto-refresh";
@@ -19,6 +19,7 @@ import {
   PAYMENT_METHOD_LABELS,
 } from "@/lib/order-status";
 import { formatOrderNumber } from "@/lib/orders/checkout";
+import { formatFileSize } from "@/lib/transfer-proof";
 
 export const metadata: Metadata = { title: "Detalle del pedido" };
 
@@ -48,6 +49,9 @@ async function OrderDetail({ params }: Pick<PageProps<"/admin/pedidos/[id]">, "p
 
   const money = (cents: number) => formatMoney(cents, settings);
   const phoneDigits = order.customerPhone.replace(/\D/g, "");
+  // `?v=` cambia al reemplazar el comprobante, así el navegador no muestra la imagen anterior.
+  const proofUrl =
+    order.transferProof && `/admin/pedidos/${order.id}/comprobante?v=${order.transferProof.updatedAt.getTime()}`;
 
   return (
     <div className="space-y-6">
@@ -199,6 +203,66 @@ async function OrderDetail({ params }: Pick<PageProps<"/admin/pedidos/[id]">, "p
                 Paga con {money(order.cashChangeFor)} → llevar vuelto de{" "}
                 <span className="font-semibold">{money(order.cashChangeFor - order.total)}</span>
               </p>
+            )}
+            {order.paymentMethod === "TRANSFER" && (
+              <div className="mt-4 border-t border-stone-100 pt-4">
+                <p className="text-sm font-semibold">Comprobante de transferencia</p>
+                {order.transferProof && proofUrl ? (
+                  <>
+                    <a
+                      href={proofUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Abrir en tamaño completo"
+                      className="mt-2 block overflow-hidden rounded-xl border border-stone-200 bg-stone-50 transition-colors hover:border-brand-500 print:hidden"
+                    >
+                      {/* Imagen privada y dinámica: no pasa por el optimizador de next/image. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={proofUrl}
+                        alt={`Comprobante de transferencia del pedido ${formatOrderNumber(order.id)}`}
+                        className="mx-auto max-h-96 object-contain"
+                      />
+                    </a>
+                    <p className="mt-2 text-xs text-stone-500">
+                      Recibido el{" "}
+                      <LocalTime
+                        date={order.transferProof.updatedAt.toISOString()}
+                        options={{ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }}
+                      />{" "}
+                      · {formatFileSize(order.transferProof.size)} ·{" "}
+                      <a
+                        href={proofUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-brand-700 hover:underline print:hidden"
+                      >
+                        Abrir en tamaño completo
+                      </a>
+                    </p>
+                    {order.paymentStatus === "FAILED" && (
+                      <p className="mt-2 text-xs font-medium text-red-700">
+                        Marcaste este pago como fallido: el cliente puede enviar un nuevo comprobante.
+                      </p>
+                    )}
+                    {(order.paymentStatus === "PENDING" || order.paymentStatus === "FAILED") && (
+                      <div className="mt-3 space-y-2 print:hidden">
+                        <ConfirmTransferButton orderId={order.id} />
+                        <p className="text-xs text-stone-500">
+                          Confirma solo después de ver el dinero en tu cuenta. Si no llegó, cambia el pago
+                          a “Fallido” y el cliente podrá enviar otro comprobante.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="mt-1 text-sm text-stone-500">
+                    {order.paymentStatus === "PAID"
+                      ? "El pago se confirmó sin comprobante adjunto."
+                      : "El cliente aún no adjunta el comprobante."}
+                  </p>
+                )}
+              </div>
             )}
           </Card>
 

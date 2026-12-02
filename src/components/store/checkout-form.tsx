@@ -402,7 +402,7 @@ function CheckoutForm({ onPlaced }: { onPlaced: () => void }) {
                   {
                     CASH: type === "DELIVERY" ? "Paga al repartidor" : "Paga al retirar",
                     CARD: "Débito o crédito con terminal",
-                    TRANSFER: "Te mostramos los datos al confirmar",
+                    TRANSFER: "Transfiere y adjunta el comprobante",
                   }[method]
                 }
               />
@@ -442,10 +442,19 @@ function CheckoutForm({ onPlaced }: { onPlaced: () => void }) {
               }
             />
           )}
-          {paymentMethod === "TRANSFER" && settings.transferDetails && (
-            <p className="mt-4 rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-700">
-              <span className="font-semibold">Datos para transferir:</span> {settings.transferDetails}
-            </p>
+          {paymentMethod === "TRANSFER" && (
+            <div className="mt-4 rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-700">
+              {settings.transferDetails && (
+                <>
+                  <p className="font-semibold text-stone-900">Datos para transferir</p>
+                  <p className="mt-1 whitespace-pre-line">{settings.transferDetails}</p>
+                </>
+              )}
+              <p className={settings.transferDetails ? "mt-2 text-stone-600" : "text-stone-600"}>
+                Al confirmar el pedido podrás adjuntar la captura del comprobante en la página de
+                seguimiento.
+              </p>
+            </div>
           )}
         </Section>
 
