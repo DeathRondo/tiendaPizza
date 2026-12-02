@@ -1,4 +1,16 @@
-import { ClipboardList, LayoutDashboard, Settings, UserRound, Users } from "lucide-react";
+import {
+  CircleDot,
+  ClipboardList,
+  LayoutDashboard,
+  Leaf,
+  Pizza,
+  Ruler,
+  Settings,
+  Tags,
+  TicketPercent,
+  UserRound,
+  Users,
+} from "lucide-react";
 
 import type { SessionRole } from "@/lib/auth/jwt";
 
@@ -17,6 +29,17 @@ export const ADMIN_NAV: { title?: string; items: AdminNavItem[] }[] = [
     items: [
       { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
       { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, showPendingBadge: true },
+    ],
+  },
+  {
+    title: "Catálogo",
+    items: [
+      { href: "/admin/productos", label: "Productos", icon: Pizza, roles: ["ADMIN"] },
+      { href: "/admin/categorias", label: "Categorías", icon: Tags, roles: ["ADMIN"] },
+      { href: "/admin/tamanos", label: "Tamaños", icon: Ruler, roles: ["ADMIN"] },
+      { href: "/admin/masas", label: "Masas", icon: CircleDot, roles: ["ADMIN"] },
+      { href: "/admin/ingredientes", label: "Ingredientes", icon: Leaf, roles: ["ADMIN"] },
+      { href: "/admin/cupones", label: "Cupones", icon: TicketPercent, roles: ["ADMIN"] },
     ],
   },
   {
