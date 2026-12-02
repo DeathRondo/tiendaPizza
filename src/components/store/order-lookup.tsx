@@ -2,7 +2,7 @@
 
 import { ChevronRight, Loader2, Search } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useSyncExternalStore } from "react";
+import { startTransition, useActionState, useSyncExternalStore } from "react";
 
 import { lookupOrder, type LookupState } from "@/app/(tienda)/seguimiento/actions";
 import { LocalTime } from "@/components/local-time";
@@ -16,7 +16,15 @@ export function OrderLookupForm() {
   const [state, formAction, pending] = useActionState<LookupState, FormData>(lookupOrder, {});
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      // onSubmit en vez de action: React no vacía los campos si el pedido no se encuentra.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
+      className="space-y-4"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label="Número de pedido"

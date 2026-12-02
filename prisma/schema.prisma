@@ -24,16 +24,18 @@ enum Role {
 }
 
 model User {
-  id           Int                @id @default(autoincrement())
-  name         String
-  email        String             @unique
-  passwordHash String
-  role         Role               @default(STAFF)
-  isActive     Boolean            @default(true)
-  lastLoginAt  DateTime?
-  statusEvents OrderStatusEvent[]
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  id             Int                @id @default(autoincrement())
+  name           String
+  email          String             @unique
+  passwordHash   String
+  role           Role               @default(STAFF)
+  isActive       Boolean            @default(true)
+  /// Se incrementa al cambiar la contraseña o desactivar la cuenta: invalida las sesiones abiertas.
+  sessionVersion Int                @default(0)
+  lastLoginAt    DateTime?
+  statusEvents   OrderStatusEvent[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 }
 
 // ─── Catálogo ───────────────────────────────────────────────────────────────
@@ -292,6 +294,8 @@ model StoreSettings {
   announcement             String?
   currency                 String   @default("USD")
   locale                   String   @default("es-US")
+  /// Zona horaria de la tienda (IANA), para calcular "hoy" en el dashboard.
+  timeZone                 String   @default("UTC")
   /// Interruptor manual para abrir/cerrar la tienda a nuevos pedidos.
   isOpen                   Boolean  @default(true)
   deliveryEnabled          Boolean  @default(true)
