@@ -34,8 +34,34 @@ describe("parseMoneyInput", () => {
     expect(parseMoneyInput(3.5)).toBe(350);
   });
 
+  it("entiende los separadores de miles (ej. precios en pesos chilenos)", () => {
+    expect(parseMoneyInput("12.990")).toBe(1299000);
+    expect(parseMoneyInput("1.234.567")).toBe(123456700);
+    expect(parseMoneyInput("1,500")).toBe(150000);
+    expect(parseMoneyInput(" 20 000 ")).toBe(2000000);
+  });
+
+  it("entiende miles y decimales juntos", () => {
+    expect(parseMoneyInput("1.234,56")).toBe(123456);
+    expect(parseMoneyInput("1,234.56")).toBe(123456);
+    expect(parseMoneyInput("12.990,5")).toBe(1299050);
+  });
+
+  it("sigue leyendo como decimales lo que no son grupos de 3 dígitos", () => {
+    expect(parseMoneyInput("0.500")).toBe(50);
+    expect(parseMoneyInput("12.9")).toBe(1290);
+    expect(parseMoneyInput("1500.00")).toBe(150000);
+  });
+
+  it("rechaza separadores mezclados o mal ubicados", () => {
+    expect(parseMoneyInput("1.234.56")).toBeNull();
+    expect(parseMoneyInput("1.234,567.89")).toBeNull();
+    expect(parseMoneyInput("12..5")).toBeNull();
+  });
+
   it("devuelve null para valores vacíos, negativos o inválidos", () => {
     expect(parseMoneyInput("")).toBeNull();
+    expect(parseMoneyInput(-3)).toBeNull();
     expect(parseMoneyInput("-5")).toBeNull();
     expect(parseMoneyInput("abc")).toBeNull();
     expect(parseMoneyInput(null)).toBeNull();

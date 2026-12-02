@@ -11,7 +11,7 @@ import { getStoreSettingsFresh } from "@/lib/data/store";
 
 export const metadata: Metadata = { title: "Nuevo producto" };
 
-export default function NewProductPage() {
+export default function NewProductPage({ searchParams }: PageProps<"/admin/productos/nuevo">) {
   return (
     <>
       <Link href="/admin/productos" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-stone-900">
@@ -19,15 +19,22 @@ export default function NewProductPage() {
       </Link>
       <PageHeader title="Nuevo producto" />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-stone-200/70" aria-hidden />}>
-        <NewProductForm />
+        <NewProductForm searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function NewProductForm() {
+async function NewProductForm({ searchParams }: Pick<PageProps<"/admin/productos/nuevo">, "searchParams">) {
   await requireAdmin();
-  const [options, settings] = await Promise.all([getProductFormOptions(), getStoreSettingsFresh()]);
+  const [options, settings, params] = await Promise.all([
+    getProductFormOptions(),
+    getStoreSettingsFresh(),
+    searchParams,
+  ]);
+  // "?categoria=ID" (desde el menú "Agregar producto"): solo si la categoría existe.
+  const requested = Number(params.categoria);
+  const category = options.categories.find((item) => item.id === requested);
 
   if (options.categories.length === 0) {
     return (
@@ -38,5 +45,21 @@ async function NewProductForm() {
     );
   }
 
-  return <ProductForm options={options} money={{ currency: settings.currency, locale: settings.locale }} />;
+  return (
+    <>
+      {category && (
+        <p className="mb-4 text-sm text-stone-600">
+          Agregando a <span className="font-semibold text-stone-900">{category.name}</span>. Puedes cambiar la
+          categoría en el formulario.
+        </p>
+      )}
+      {/* La `key` vuelve a montar el formulario al elegir otra categoría desde el menú. */}
+      <ProductForm
+        key={category?.id ?? "sin-categoria"}
+        options={options}
+        defaultCategoryId={category?.id}
+        money={{ currency: settings.currency, locale: settings.locale }}
+      />
+    </>
+  );
 }

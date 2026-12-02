@@ -1,24 +1,34 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useId, useState } from "react";
 
-import { ADMIN_NAV } from "@/components/admin/nav-items";
+import { ADMIN_NAV, type AdminNavItem } from "@/components/admin/nav-items";
 import type { SessionRole } from "@/lib/auth/jwt";
 import { cn } from "@/lib/utils";
+
+export type NavCategory = { id: number; name: string; isActive: boolean };
 
 export function AdminNav({
   role,
   pendingOrders,
+  categories,
   onNavigate,
 }: {
   role: SessionRole;
   pendingOrders: number;
+  /** Para el submenú "Agregar producto". */
+  categories: NavCategory[];
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const isActive = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = ({ href, exclude }: AdminNavItem) => {
+    if (href === "/admin") return pathname === "/admin";
+    if (exclude?.some((path) => pathname === path || pathname.startsWith(`${path}/`))) return false;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <nav aria-label="Panel" className="space-y-6">
@@ -33,8 +43,14 @@ export function AdminNav({
               </p>
             )}
             <ul className="space-y-1">
-              {items.map(({ href, label, icon: Icon, showPendingBadge }) => {
-                const active = isActive(href);
+              {items.map((item) => {
+                if (item.categorySubmenu) {
+                  return (
+                    <CategorySubmenu key={item.href} item={item} categories={categories} onNavigate={onNavigate} />
+                  );
+                }
+                const { href, label, icon: Icon, showPendingBadge } = item;
+                const active = isActive(item);
                 return (
                   <li key={href}>
                     <Link
@@ -70,5 +86,101 @@ export function AdminNav({
         );
       })}
     </nav>
+  );
+}
+
+/**
+ * "Agregar producto": al tocarlo se despliegan las categorías y cada una abre
+ * el formulario de nuevo producto con esa categoría ya elegida.
+ */
+function CategorySubmenu({
+  item,
+  categories,
+  onNavigate,
+}: {
+  item: AdminNavItem;
+  categories: NavCategory[];
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const onPage = pathname === item.href;
+  const currentCategory = onPage ? searchParams.get("categoria") : null;
+  const submenuId = useId();
+  const Icon = item.icon;
+
+  // Abierto al estar en "Nuevo producto"; se abre solo al llegar ahí desde otro enlace.
+  const [open, setOpen] = useState(onPage);
+  const [wasOnPage, setWasOnPage] = useState(onPage);
+  if (onPage !== wasOnPage) {
+    setWasOnPage(onPage);
+    if (onPage) setOpen(true);
+  }
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={submenuId}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+          onPage ? "bg-stone-100 text-stone-900" : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+        )}
+      >
+        <Icon className="size-4.5 shrink-0" aria-hidden />
+        <span className="flex-1 text-left">{item.label}</span>
+        <ChevronDown
+          className={cn("size-4 text-stone-400 transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
+      {open && (
+        <ul id={submenuId} aria-label="Categorías" className="mt-1 ml-5 space-y-0.5 border-l border-stone-200 pl-3">
+          {categories.length === 0 && (
+            <li>
+              <Link
+                href="/admin/categorias"
+                onClick={onNavigate}
+                className="block rounded-lg px-3 py-1.5 text-sm text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+              >
+                Primero crea una categoría
+              </Link>
+            </li>
+          )}
+          {categories.map((category) => {
+            const active = currentCategory === String(category.id);
+            return (
+              <li key={category.id}>
+                <Link
+                  href={`${item.href}?categoria=${category.id}`}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors",
+                    active
+                      ? "bg-stone-900 font-semibold text-white"
+                      : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+                  )}
+                >
+                  <span className="truncate">{category.name}</span>
+                  {!category.isActive && (
+                    <span
+                      className={cn(
+                        "text-[10px] font-medium tracking-wide uppercase",
+                        active ? "text-white/70" : "text-stone-400",
+                      )}
+                    >
+                      Oculta
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </li>
   );
 }

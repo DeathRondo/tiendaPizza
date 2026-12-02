@@ -3,7 +3,7 @@
 import { Menu } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminNav, type NavCategory } from "@/components/admin/admin-nav";
 import { Drawer } from "@/components/ui/drawer";
 import type { SessionRole } from "@/lib/auth/jwt";
 
@@ -11,11 +11,13 @@ import type { SessionRole } from "@/lib/auth/jwt";
 export function MobileAdminNav({
   role,
   pendingOrders,
+  categories,
   storeName,
   footer,
 }: {
   role: SessionRole;
   pendingOrders: number;
+  categories: NavCategory[];
   storeName: string;
   footer: ReactNode;
 }) {
@@ -39,7 +41,12 @@ export function MobileAdminNav({
       )}
       <Drawer open={open} onClose={() => setOpen(false)} title="Menú" side="left" className="max-w-xs">
         <div className="flex h-full flex-col justify-between gap-6 p-4">
-          <AdminNav role={role} pendingOrders={pendingOrders} onNavigate={() => setOpen(false)} />
+          <AdminNav
+            role={role}
+            pendingOrders={pendingOrders}
+            categories={categories}
+            onNavigate={() => setOpen(false)}
+          />
           {footer}
         </div>
       </Drawer>

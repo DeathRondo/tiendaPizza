@@ -41,6 +41,8 @@ type ProductFormProps = {
   product?: ProductFormValues;
   options: ProductFormOptions;
   money: MoneyFormat;
+  /** Categoría elegida al crear un producto (desde "Agregar producto" → categoría). */
+  defaultCategoryId?: number;
 };
 
 /**
@@ -53,13 +55,21 @@ export function ProductForm(props: ProductFormProps) {
   return <ProductFormFields key={formKey} {...props} onSaved={() => setFormKey((key) => key + 1)} />;
 }
 
-function ProductFormFields({ product, options, money, onSaved }: ProductFormProps & { onSaved: () => void }) {
+function ProductFormFields({
+  product,
+  options,
+  money,
+  defaultCategoryId,
+  onSaved,
+}: ProductFormProps & { onSaved: () => void }) {
   const router = useRouter();
 
   // Campos que alimentan la vista previa
   const [name, setName] = useState(product?.name ?? "");
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? "");
-  const [categoryId, setCategoryId] = useState(product?.categoryId ?? options.categories[0]?.id ?? 0);
+  const [categoryId, setCategoryId] = useState(
+    product?.categoryId ?? defaultCategoryId ?? options.categories[0]?.id ?? 0,
+  );
   const [isCustomizable, setIsCustomizable] = useState(product?.isCustomizable ?? true);
 
   // Precios

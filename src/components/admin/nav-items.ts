@@ -1,5 +1,7 @@
 import {
+  BadgeDollarSign,
   CircleDot,
+  CirclePlus,
   ClipboardList,
   LayoutDashboard,
   Leaf,
@@ -22,6 +24,10 @@ export type AdminNavItem = {
   roles?: SessionRole[];
   /** Muestra el contador de pedidos pendientes. */
   showPendingBadge?: boolean;
+  /** Rutas bajo `href` que no marcan este enlace como activo. */
+  exclude?: string[];
+  /** Despliega un submenú con las categorías (enlaces a `href?categoria=ID`). */
+  categorySubmenu?: boolean;
 };
 
 export const ADMIN_NAV: { title?: string; items: AdminNavItem[] }[] = [
@@ -34,7 +40,21 @@ export const ADMIN_NAV: { title?: string; items: AdminNavItem[] }[] = [
   {
     title: "Catálogo",
     items: [
-      { href: "/admin/productos", label: "Productos", icon: Pizza, roles: ["ADMIN"] },
+      {
+        href: "/admin/productos",
+        label: "Productos",
+        icon: Pizza,
+        roles: ["ADMIN"],
+        exclude: ["/admin/productos/nuevo"],
+      },
+      {
+        href: "/admin/productos/nuevo",
+        label: "Agregar producto",
+        icon: CirclePlus,
+        roles: ["ADMIN"],
+        categorySubmenu: true,
+      },
+      { href: "/admin/precios", label: "Precios", icon: BadgeDollarSign, roles: ["ADMIN"] },
       { href: "/admin/categorias", label: "Categorías", icon: Tags, roles: ["ADMIN"] },
       { href: "/admin/tamanos", label: "Tamaños", icon: Ruler, roles: ["ADMIN"] },
       { href: "/admin/masas", label: "Masas", icon: CircleDot, roles: ["ADMIN"] },

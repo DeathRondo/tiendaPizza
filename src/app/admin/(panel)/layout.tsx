@@ -9,6 +9,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { MobileAdminNav } from "@/components/admin/mobile-nav";
 import { StoreOpenToggle } from "@/components/admin/store-open-toggle";
 import { requireUser, type AdminUser } from "@/lib/auth/dal";
+import { getCategoriesForNav } from "@/lib/data/catalog-admin";
 import { getStoreSettingsFresh } from "@/lib/data/store";
 import { prisma } from "@/lib/db";
 
@@ -31,9 +32,11 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
 
 async function PanelShell({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  const [settings, pendingOrders] = await Promise.all([
+  const [settings, pendingOrders, categories] = await Promise.all([
     getStoreSettingsFresh(),
     prisma.order.count({ where: { status: "PENDING" } }),
+    // Solo los administradores ven "Agregar producto".
+    user.role === "ADMIN" ? getCategoriesForNav() : [],
   ]);
 
   const footer = <SidebarFooter user={user} />;
@@ -55,7 +58,7 @@ async function PanelShell({ children }: { children: ReactNode }) {
         </Link>
         <StoreOpenToggle isOpen={settings.isOpen} />
         <div className="flex-1">
-          <AdminNav role={user.role} pendingOrders={pendingOrders} />
+          <AdminNav role={user.role} pendingOrders={pendingOrders} categories={categories} />
         </div>
         {footer}
       </aside>
@@ -64,6 +67,7 @@ async function PanelShell({ children }: { children: ReactNode }) {
         <MobileAdminNav
           role={user.role}
           pendingOrders={pendingOrders}
+          categories={categories}
           storeName={settings.storeName}
           footer={
             <div className="space-y-4">

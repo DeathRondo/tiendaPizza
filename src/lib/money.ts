@@ -63,15 +63,36 @@ export function currencyDecimals(format: MoneyFormat = DEFAULT_MONEY_FORMAT) {
 }
 
 /**
- * Convierte el texto de un input ("12.50", "12,50", "1299") a centavos.
+ * Convierte lo que se escribió en un input a centavos. Acepta:
+ * - coma o punto decimal: "12.50", "12,5";
+ * - separadores de miles, como se escriben en Chile y otros países: "12.990",
+ *   "1,500", "1.234.567". Un punto o coma seguido de exactamente 3 dígitos es
+ *   un separador de miles, no de decimales;
+ * - ambos a la vez: "1.234,56" o "1,234.56".
  * Devuelve `null` si el valor no es un número válido o es negativo.
  */
 export function parseMoneyInput(value: string | number | null | undefined): number | null {
   if (value === null || value === undefined) return null;
-  const normalized = String(value).trim().replace(/\s/g, "").replace(",", ".");
-  if (normalized === "") return null;
-  if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
-  const amount = Number(normalized);
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : null;
+  }
+
+  let text = value.trim().replace(/\s/g, "");
+  if (text === "") return null;
+
+  const withDecimals = text.match(/^(\d{1,3}(?:([.,])\d{3})(?:\2\d{3})*)([.,])(\d{1,2})$/);
+  if (withDecimals && withDecimals[2] !== withDecimals[3]) {
+    // "1.234,56" o "1,234.56": el último separador es el decimal.
+    text = `${withDecimals[1].replace(/[.,]/g, "")}.${withDecimals[4]}`;
+  } else if (/^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/.test(text)) {
+    // "12.990", "1,500", "1.234.567": solo miles.
+    text = text.replace(/[.,]/g, "");
+  } else {
+    text = text.replace(",", ".");
+  }
+
+  if (!/^\d+(\.\d+)?$/.test(text)) return null;
+  const amount = Number(text);
   if (!Number.isFinite(amount)) return null;
   return Math.round(amount * 100);
 }
