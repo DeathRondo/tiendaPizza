@@ -2,10 +2,11 @@
 
 import { Check, Info, Lock, ShoppingBag } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { crustStyleFromName, PizzaArt, ProductArt } from "@/components/product-art";
+import { ExtrasPicker } from "@/components/store/extras-picker";
 import { useFormatMoney, useStoreSettings } from "@/components/store/store-settings-provider";
 import { Badge } from "@/components/ui/badge";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
@@ -31,8 +32,13 @@ export function ProductCustomizer({
   const addItem = useCartStore((state) => state.addItem);
   const openCart = useCartStore((state) => state.openCart);
 
-  const crusts = product.isCustomizable ? options.crusts : [];
+  // La elección de masa se puede desactivar en el panel (Configuración → Menú).
+  const crusts = product.isCustomizable && settings.crustSelectionEnabled ? options.crusts : [];
+  const defaultCrust = product.isCustomizable && !settings.crustSelectionEnabled ? options.crusts[0] : null;
   const extras = product.isCustomizable ? options.extras : [];
+  // Next.js conserva ocultas las páginas visitadas (<Activity>): con un `name` fijo,
+  // los radios de dos productos formarían un solo grupo y se desmarcarían entre sí.
+  const groupId = useId();
   // Por defecto, el tamaño intermedio (ej. "Mediana") si hay más de uno.
   const defaultSize = product.sizes[product.sizes.length > 1 ? 1 : 0];
 
@@ -172,7 +178,7 @@ export function ProductCustomizer({
                   >
                     <input
                       type="radio"
-                      name="size"
+                      name={`${groupId}-size`}
                       value={option.id}
                       checked={sizeId === option.id}
                       onChange={() => setSizeId(option.id)}
@@ -194,6 +200,13 @@ export function ProductCustomizer({
             </OptionGroup>
           )}
 
+          {defaultCrust && (
+            <p className="-mt-4 flex items-center gap-2 text-sm text-stone-600">
+              <Info className="size-4 shrink-0 text-stone-400" aria-hidden />
+              Se prepara con masa {defaultCrust.name.toLowerCase()}.
+            </p>
+          )}
+
           {crusts.length > 0 && (
             <OptionGroup title="Tipo de masa" required>
               <div className="space-y-2">
@@ -206,7 +219,7 @@ export function ProductCustomizer({
                     >
                       <input
                         type="radio"
-                        name="crust"
+                        name={`${groupId}-crust`}
                         value={option.id}
                         checked={crustId === option.id}
                         onChange={() => setCrustId(option.id)}
@@ -278,33 +291,13 @@ export function ProductCustomizer({
               title="Agrega extras"
               hint={`Hasta ${MAX_EXTRAS}. ${size ? `Precios para tamaño ${size.name}.` : ""}`}
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {extras.map((extra) => {
-                  const checked = extraIds.includes(extra.id);
-                  const disabled = !checked && extraIds.length >= MAX_EXTRAS;
-                  return (
-                    <label
-                      key={extra.id}
-                      className={cn(
-                        "flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm transition-colors has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:ring-2 has-focus-visible:ring-brand-500",
-                        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-stone-300",
-                      )}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={disabled}
-                        onChange={() => setExtraIds((list) => toggle(list, extra.id))}
-                        className="size-4 rounded accent-brand-600"
-                      />
-                      <span className="flex-1 font-medium">{extra.name}</span>
-                      <span className="text-stone-600 tabular-nums">
-                        +{formatMoney(scaleBySize(extra.price, multiplier))}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+              <ExtrasPicker
+                extras={extras}
+                selectedIds={extraIds}
+                onChange={setExtraIds}
+                max={MAX_EXTRAS}
+                formatPrice={(extra) => formatMoney(scaleBySize(extra.price, multiplier))}
+              />
             </OptionGroup>
           )}
 

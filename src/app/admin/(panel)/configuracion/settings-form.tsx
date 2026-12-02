@@ -41,6 +41,21 @@ export function SettingsForm({ settings }: { settings: StoreSettingsData }) {
         <Checkbox name="isOpen" defaultChecked={settings.isOpen} label="Tienda abierta (recibiendo pedidos)" />
       </Section>
 
+      <Section
+        title="Menú"
+        description="Opciones que el cliente ve al armar su pizza."
+      >
+        <Checkbox
+          name="crustSelectionEnabled"
+          defaultChecked={settings.crustSelectionEnabled}
+          label="Permitir elegir el tipo de masa"
+        />
+        <p className="mt-2 text-xs text-stone-500">
+          Si está desactivado, no se muestra la elección y las pizzas se preparan con la masa por
+          defecto: la primera activa en Catálogo → Masas (Tradicional).
+        </p>
+      </Section>
+
       <Section title="General">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Nombre de la tienda" name="storeName" defaultValue={settings.storeName} error={errors.storeName} required maxLength={60} />

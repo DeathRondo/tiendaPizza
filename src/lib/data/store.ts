@@ -33,6 +33,7 @@ export type StoreSettingsData = {
   locale: string;
   timeZone: string;
   isOpen: boolean;
+  crustSelectionEnabled: boolean;
   deliveryEnabled: boolean;
   pickupEnabled: boolean;
   deliveryFee: number;
@@ -60,6 +61,7 @@ const DEFAULT_SETTINGS: StoreSettingsData = {
   locale: "es-US",
   timeZone: "UTC",
   isOpen: true,
+  crustSelectionEnabled: false,
   deliveryEnabled: true,
   pickupEnabled: true,
   deliveryFee: 0,

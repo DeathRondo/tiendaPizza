@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { deleteCrust, setCrustActive } from "@/app/admin/(panel)/masas/actions";
@@ -29,9 +30,28 @@ async function CrustsTable() {
   await requireAdmin();
   const [crusts, settings] = await Promise.all([getAdminCrusts(), getStoreSettingsFresh()]);
   const money = { currency: settings.currency, locale: settings.locale };
+  // Con la elección desactivada, las pizzas se preparan con la primera masa activa.
+  const defaultCrust = crusts.find((crust) => crust.isActive);
 
   return (
     <div className="space-y-4">
+      {!settings.crustSelectionEnabled && (
+        <p className="rounded-2xl bg-cheese-100 px-4 py-3 text-sm text-cheese-700">
+          La elección de masa está <strong>desactivada</strong>: los clientes no ven estas opciones y
+          las pizzas se preparan con la primera masa activa
+          {defaultCrust && (
+            <>
+              {" "}
+              (<strong>{defaultCrust.name}</strong>)
+            </>
+          )}
+          . Puedes activarla en{" "}
+          <Link href="/admin/configuracion" className="font-semibold underline">
+            Configuración
+          </Link>
+          .
+        </p>
+      )}
       <div className="flex justify-end">
         <CrustDialog money={money} />
       </div>
