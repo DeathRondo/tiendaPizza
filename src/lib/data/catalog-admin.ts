@@ -21,6 +21,32 @@ export async function getAdminProducts({ categoryId, query }: { categoryId?: num
   });
 }
 
+/** Productos con sus precios, ordenados como en el menú, para el editor de precios. */
+export async function getPriceEditorProducts() {
+  return prisma.product.findMany({
+    orderBy: [{ category: { sortOrder: "asc" } }, { category: { name: "asc" } }, { sortOrder: "asc" }, { name: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      basePrice: true,
+      isAvailable: true,
+      category: { select: { id: true, name: true, isActive: true } },
+      sizes: {
+        select: { id: true, price: true, size: { select: { id: true, name: true, sortOrder: true } } },
+        orderBy: { size: { sortOrder: "asc" } },
+      },
+    },
+  });
+}
+
+/** Categorías para el menú lateral "Agregar producto". */
+export async function getCategoriesForNav() {
+  return prisma.category.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, isActive: true },
+  });
+}
+
 export async function getProductForEdit(id: number) {
   return prisma.product.findUnique({
     where: { id },

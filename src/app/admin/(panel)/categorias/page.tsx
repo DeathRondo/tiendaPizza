@@ -1,4 +1,6 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { deleteCategory, setCategoryActive } from "@/app/admin/(panel)/categorias/actions";
@@ -52,7 +54,13 @@ async function CategoriesTable() {
               />
             </Td>
             <Td>
-              <div className="flex justify-end gap-1">
+              <div className="flex items-center justify-end gap-1">
+                <Link
+                  href={`/admin/productos/nuevo?categoria=${category.id}`}
+                  className="mr-1 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap text-brand-700 hover:bg-brand-50"
+                >
+                  <Plus className="size-4" aria-hidden /> Agregar producto
+                </Link>
                 <CategoryDialog category={category} />
                 <DeleteButton
                   itemName={category.name}
