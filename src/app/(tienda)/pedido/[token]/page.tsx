@@ -1,4 +1,4 @@
-import { Bike, MapPin, MessageCircle, Receipt, Store, Wallet } from "lucide-react";
+import { Bike, Landmark, MapPin, MessageCircle, Receipt, Store, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { LocalTime } from "@/components/local-time";
 import { OrderTimeline } from "@/components/store/order-timeline";
+import { TransferProofUpload } from "@/components/store/transfer-proof-upload";
 import { buttonStyles } from "@/components/ui/button";
 import { getOrderByToken } from "@/lib/data/orders";
 import { getStoreSettings } from "@/lib/data/store";
@@ -20,6 +21,7 @@ import {
   PAYMENT_STATUS_LABELS,
 } from "@/lib/order-status";
 import { formatOrderNumber } from "@/lib/orders/checkout";
+import { canUploadTransferProof } from "@/lib/transfer-proof";
 
 export const metadata: Metadata = {
   title: "Seguimiento de pedido",
@@ -60,6 +62,9 @@ async function OrderContent({ params }: Pick<PageProps<"/pedido/[token]">, "para
     order.type === "DELIVERY" ? settings.estimatedDeliveryMinutes : settings.estimatedPickupMinutes;
   const eta = new Date(order.createdAt.getTime() + estimatedMinutes * 60_000);
   const whatsappDigits = settings.whatsapp?.replace(/\D/g, "");
+  // Transferencia pendiente: se muestran los datos y el comprobante (subir o reemplazar).
+  const showTransfer = canUploadTransferProof(order);
+  const transferRejected = order.paymentStatus === "FAILED";
 
   return (
     <div className="space-y-6">
@@ -91,6 +96,45 @@ async function OrderContent({ params }: Pick<PageProps<"/pedido/[token]">, "para
           <p className="mt-3 text-xs text-stone-400">Esta página se actualiza automáticamente.</p>
         )}
       </section>
+
+      {showTransfer && (
+        <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+              <Landmark className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold">
+                {order.transferProof && !transferRejected ? "Comprobante de transferencia" : "Paga con transferencia"}
+              </h2>
+              <p className={transferRejected ? "text-sm font-medium text-red-700" : "text-sm text-stone-600"}>
+                {transferRejected
+                  ? "No pudimos confirmar tu transferencia. Revisa los datos y envía un nuevo comprobante."
+                  : order.transferProof
+                    ? "Si te equivocaste de imagen, puedes reemplazarla."
+                    : `Transfiere ${money(order.total)} y adjunta la captura del comprobante para que confirmemos tu pago.`}
+              </p>
+            </div>
+          </div>
+          {settings.transferDetails && (
+            <div className="mt-4 rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-700">
+              <p className="font-semibold text-stone-900">Datos para transferir</p>
+              <p className="mt-1 whitespace-pre-line">{settings.transferDetails}</p>
+              <p className="mt-2">
+                Monto: <span className="font-semibold tabular-nums">{money(order.total)}</span>
+              </p>
+            </div>
+          )}
+          <div className="mt-4">
+            <TransferProofUpload
+              token={order.trackingToken}
+              uploadedAt={
+                order.transferProof && !transferRejected ? order.transferProof.updatedAt.toISOString() : null
+              }
+            />
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
         {/* Progreso */}
@@ -129,13 +173,9 @@ async function OrderContent({ params }: Pick<PageProps<"/pedido/[token]">, "para
                 Pagas con {money(order.cashChangeFor)} · vuelto {money(order.cashChangeFor - order.total)}
               </span>
             )}
-            {order.paymentMethod === "TRANSFER" &&
-              order.paymentStatus === "PENDING" &&
-              settings.transferDetails && (
-                <span className="mt-1 block rounded-xl bg-stone-100 px-3 py-2 text-stone-700">
-                  {settings.transferDetails}
-                </span>
-              )}
+            {showTransfer && order.transferProof && !transferRejected && (
+              <span className="block text-stone-500">Comprobante enviado, por revisar.</span>
+            )}
           </Detail>
           {order.notes && (
             <Detail icon={Receipt} title="Notas">

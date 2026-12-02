@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Loader2, Printer, XCircle } from "lucide-react";
+import { ArrowRight, BadgeCheck, Loader2, Printer, XCircle } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -48,6 +48,32 @@ export function AdvanceOrderButton({
       {ORDER_STATUS_LABELS[next]}
       <ArrowRight className="size-3.5" aria-hidden />
     </button>
+  );
+}
+
+/** Confirma el pago de una transferencia después de revisar el comprobante. */
+export function ConfirmTransferButton({ orderId }: { orderId: number }) {
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <Button
+      size="sm"
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          const result = await updatePaymentStatus(orderId, "PAID");
+          if (result.ok) toast.success("Pago confirmado");
+          else toast.error(result.error);
+        })
+      }
+    >
+      {pending ? (
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+      ) : (
+        <BadgeCheck className="size-4" aria-hidden />
+      )}
+      Confirmar pago
+    </Button>
   );
 }
 

@@ -201,6 +201,7 @@ model Order {
   coupon           Coupon?            @relation(fields: [couponId], references: [id], onDelete: SetNull)
   items            OrderItem[]
   statusEvents     OrderStatusEvent[]
+  transferProof    TransferProof?
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 
@@ -253,6 +254,21 @@ model OrderStatusEvent {
 }
 
 // ─── Promociones ────────────────────────────────────────────────────────────
+
+/// Comprobante de transferencia que sube el cliente (captura de pantalla o foto).
+/// La imagen llega comprimida desde el navegador y se guarda en la base de datos
+/// (máx. 2 MB). Nunca incluir `data` en listados: seleccionar solo lo necesario.
+model TransferProof {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @unique
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Tipo detectado por el contenido del archivo (no por lo que dice el navegador).
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
 enum DiscountType {
   PERCENTAGE
