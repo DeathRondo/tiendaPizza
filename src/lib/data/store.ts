@@ -71,17 +71,26 @@ const DEFAULT_SETTINGS: StoreSettingsData = {
   transferDetails: null,
 };
 
-export async function getStoreSettings(): Promise<StoreSettingsData> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(CACHE_TAGS.settings);
-
+async function readStoreSettings(): Promise<StoreSettingsData> {
   const settings = await prisma.storeSettings.findUnique({ where: { id: 1 } });
   if (!settings) return DEFAULT_SETTINGS;
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { id, updatedAt, ...data } = settings;
   return data;
+}
+
+/** Configuración cacheada, para mostrar en la tienda. */
+export async function getStoreSettings(): Promise<StoreSettingsData> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.settings);
+  return readStoreSettings();
+}
+
+/** Configuración siempre actualizada (sin caché), para validar pedidos en el servidor. */
+export async function getStoreSettingsFresh(): Promise<StoreSettingsData> {
+  return readStoreSettings();
 }
 
 // ─── Menú ───────────────────────────────────────────────────────────────────

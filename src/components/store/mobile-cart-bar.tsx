@@ -16,8 +16,9 @@ export function MobileCartBar() {
   const formatMoney = useFormatMoney();
 
   const count = getCartCount(items);
-  // En el detalle de producto ya hay una barra fija para agregar al carrito.
-  if (!hydrated || count === 0 || pathname.startsWith("/producto/")) return null;
+  // En el detalle de producto ya hay una barra fija; en el checkout no hace falta.
+  const hidden = ["/producto/", "/checkout", "/pedido/"].some((path) => pathname.startsWith(path));
+  if (!hydrated || count === 0 || hidden) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">

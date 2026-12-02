@@ -99,6 +99,19 @@ export function getCartSubtotal(items: CartItem[]) {
   return items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 }
 
+/** Datos mínimos que se envían al servidor: ids y cantidad, nunca precios. */
+export function toCheckoutItem(item: CartItem) {
+  return {
+    productId: item.productId,
+    sizeId: item.size?.id ?? null,
+    crustId: item.crust?.id ?? null,
+    extraIds: item.extras.map((extra) => extra.id),
+    removedIngredientIds: item.removed.map((ingredient) => ingredient.id),
+    notes: item.notes,
+    quantity: item.quantity,
+  };
+}
+
 /** Resumen legible de la configuración: ["Mediana · Delgada", "Extra: Tocino", "Sin: Cebolla"]. */
 export function describeCartItem(
   item: Pick<CartItem, "size" | "crust" | "extras" | "removed" | "notes">,
