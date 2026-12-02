@@ -78,6 +78,7 @@ export const settingsSchema = z
     currency: z.enum(currencyCodes, { error: "Elige una moneda." }),
     timeZone: z.string().refine(isValidTimeZone, "Elige una zona horaria válida."),
     isOpen: checkbox,
+    crustSelectionEnabled: checkbox,
     deliveryEnabled: checkbox,
     pickupEnabled: checkbox,
     deliveryFee: money(),
